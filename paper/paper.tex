@@ -1,0 +1,576 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,microtype}
+\usepackage[hidelinks]{hyperref}
+\hypersetup{pdfauthor={K\"oksal Berkay Denkta\c{s}}}
+\hypersetup{pdftitle={Sharp entropy tradeoffs for Burrows-Wheeler compression with a global order-zero coder}}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\BW}{BW0}
+\DeclareMathOperator{\MTF}{MTF}
+\DeclareMathOperator{\BWT}{BWT}
+\DeclareMathOperator{\LF}{LF}
+\newcommand{\LR}[1]{\left\lvert #1\right\rvert}
+\newcommand{\ent}{\mathsf h}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\sent}{\mathord{\$}}
+
+\title[Sharp entropy tradeoffs for BW0]{Sharp entropy tradeoffs for Burrows--Wheeler compression with a global order-zero coder}
+\author[K.~B.~Denkta\c{s}]{K\"oksal Berkay Denkta\c{s}}
+\thanks{ORCID: \href{https://orcid.org/0009-0008-9261-1007}{0009-0008-9261-1007}.}
+\subjclass[2020]{68P30, 94A29; Secondary 68W32}
+\keywords{Burrows--Wheeler transform, move to front, empirical entropy, worst-case compression}
+\date{}
+
+\begin{document}
+
+\begin{abstract}
+A Burrows--Wheeler transform groups characters by context, but an order-zero coder on the entire move-to-front stream uses only one histogram. I show that this loss of context cannot in general be absorbed by multiplying the input entropy by two, answering a conjecture of Kaplan, Landau and Verbin in the negative. For an alphabet of size \(h\) and a multiplier \(\mu>0\), their additive upper bound \(\log_2\sum_{d=1}^h d^{-\mu}\) bits per input symbol is optimal when the additive coefficient must hold for every fixed context order. On binary inputs with no linear additive allowance, the exact factors at orders zero and one are \(2\) and \(4\), respectively, and no finite factor exists at any fixed order at least two. The lower bounds construct valid last columns by joining cycles of the stable last-to-first permutation.
+\end{abstract}
+
+\maketitle
+
+\section{The question}
+
+The pipeline considered here has three steps: Burrows--Wheeler transform, move-to-front coding, and one order-zero code for the entire resulting rank stream. I call this pipeline \(\BW\), following Kaplan, Landau and Verbin \cite{KLV06,KLV07} and the original proposal of Burrows and Wheeler \cite{BW}. The transform makes characters with the same right context contiguous. The final coder uses a single histogram of move-to-front ranks for all of those contexts. The question is how much this costs in the worst case.
+
+The question was posed as Conjecture~1 at CPM in Barcelona, July 2006 \cite[Section 4.1]{KLV06}, and as Conjecture~19 in the journal paper \cite[Section 5]{KLV07}. Their proposed bound was \(2nH_k+C_{\mathrm{ORDER0}}n+o(n)\), where
+\(C_{\mathrm{ORDER0}}\) is the linear redundancy allowance for the final
+coder. For a single empirical frequency model transmitted with the code,
+the redundancy is sublinear at fixed alphabet size. The resulting
+\(2nH_k+o(n)\) bound fails by a positive multiple of \(n\), already for
+binary text at \(k=1\).
+
+\subsection*{Model and statements}
+
+Fix a totally ordered ordinary alphabet \(\Sigma\) of size \(h\) and a word \(T\in\Sigma^n\). As in \cite{KLV07}, append a unique letter \(\sent\) smaller than all
+ordinary letters and sort the \(n+1\) cyclic rotations. Write \(L(T\sent)\)
+for the last column. Delete its unique \(\sent\), and apply move-to-front with ranks \(0,\ldots,h-1\) and an arbitrary fixed initial list. Let \(R(T)\) be the resulting sequence. The cost studied throughout is
+\[
+  \mathcal L(T)=nH_0(R(T)).
+\]
+An arithmetic code based on the empirical frequency table, with a description of the table and the missing sentinel position, realizes this length up to \(O_h(\log(n+1))\) bits. A type class has size between \(2^{nH_0}/(n+1)^h\) and \(2^{nH_0}\); thus an enumerative global order-zero code gives the same asymptotic length. The statement concerns this global model, not an arbitrary encoder that can exploit the rank sequence's order.
+
+All logarithms below are to base two. For a finite distribution \(p\), write \(H(p)=-\sum_i p_i\log p_i\), with \(0\log 0=0\). For \(w\in\Sigma^k\), form the multiset of characters immediately preceding occurrences of \(w\) in \(T\), leaving out occurrences with no predecessor. Then \(nH_k(T)\) is the sum, over \(w\), of each multiset's size times its entropy; the order-zero convention is the ordinary histogram of \(T\). The length-\(k\) prefixes of the sorted rotations partition the marker-omitted last column into at most \(h^k+k\) contiguous pieces. Prefixes containing \(\sent\) yield singletons. Consequently, the sum of the pieces' unnormalized order-zero entropies is exactly \(nH_k(T)\) for \(n\ge k\) \cite[Proposition 1]{KLV07}.
+
+For \(h\ge 2\) and \(\mu>0\), define
+\[
+  B_{h,k}(\mu)=\limsup_{n\to\infty}\ \max_{T\in\Sigma^n}
+                   \bigl[H_0(R(T))-\mu H_k(T)\bigr].
+\]
+The alphabet may contain unused letters. For fixed \(h,k,\mu\), this is
+the least \(B\) such that \(\mathcal L(T)\le\mu nH_k(T)+Bn+o(n)\)
+uniformly over words of length \(n\). Theorem~\ref{thm:add} asks for one
+coefficient valid at every fixed \(k\), allowing the sublinear remainder
+to depend on \(k\). In the lower bound, the text length tends to infinity
+before the context order is increased.
+
+\begin{theorem}[Additive tradeoff]\label{thm:add}
+For every \(h\ge2\) and \(\mu>0\),
+\[
+  \sup_{k\ge0} B_{h,k}(\mu)=
+              \log \zeta_h(\mu),\qquad
+  \zeta_h(\mu)=\sum_{d=1}^{h}d^{-\mu}.
+\]
+In fact,
+\[
+  B_{h,k}(\mu)\ \ge\ \log\zeta_h(\mu)
+        - O_{h,\mu}\!\bigl(k(1-1/h)^k\bigr)
+        \qquad(k\to\infty).
+\]
+The least coefficient independent of both \(h\) and \(k\) is
+\(\log\zeta(\mu)\) for \(\mu>1\), where
+\(\zeta(\mu)=\sum_{d\ge1}d^{-\mu}\); for \(0<\mu\le1\) there is no finite such coefficient. In these assertions each alphabet and context order is fixed before \(n\) tends to infinity.
+\end{theorem}
+
+\begin{theorem}[Binary zero-additive factors]\label{thm:binary}
+On a binary alphabet, the least factor \(c_k\) for which
+\(\mathcal L(T)\le c_k nH_k(T)+o(n)\) holds uniformly over words is
+\[
+\begin{array}{c@{\qquad}ccc}
+\toprule
+  k & 0 & 1 & k\ge 2\\
+\midrule
+  c_k & 2 & 4 & +\infty\\
+\bottomrule
+\end{array}
+\]
+The order-zero case is included for comparison with the earlier results of Kaplan, Landau and Verbin \cite{KLV07} and Kaplan and Verbin \cite{KV07}. At any fixed \(k\ge1\), a ternary alphabet already forces
+\(B_{3,k}(\mu)\ge\log(1+2^{-\mu})>0\).
+\end{theorem}
+
+At the conjectured multiplier \(2\), the smallest alphabet-independent linear allowance is therefore \(\log_2(\pi^2/6)\), about \(0.718\) bits per input symbol. The coefficient is measured in bits per input symbol.
+
+\section{Upper bound and the obstruction to constructing examples}\label{sec:upper}
+
+The upper bound is the one proved by Kaplan, Landau and Verbin \cite[Theorems 16 and 17]{KLV07}. Here is the short argument, since its equality conditions suggest the matching construction.
+
+Consider one of the contiguous context pieces described above, of length \(l\). Fix a letter occurring at positions \(j_1<\cdots<j_f\) within this piece. For \(a\ge2\), its rank plus one at \(j_a\) is at most \(j_a-j_{a-1}\): only distinct letters read since its previous appearance can precede it in the move-to-front list. Give the first occurrence an artificial contribution \(1\) in place of its rank plus one. The sum of the \(f\) bounds is \(1+j_f-j_1\le l\). Concavity of the logarithm bounds the sum of their logarithms by \(f\log(l/f)\). Correcting the first appearances costs at most \(h\log h\) per piece. It follows that
+\begin{equation}\label{eq:rankcost}
+  \sum_{j=1}^n\log(R(T)_j+1)
+      \le nH_k(T)+(h^k+k)h\log h.
+\end{equation}
+For a distribution \(q\) on ranks \(d-1\), the nonnegativity of its relative entropy against \(p_d=d^{-\mu}/\zeta_h(\mu)\) gives
+\begin{equation}\label{eq:gibbs}
+  H(q)-\mu\sum_{d=1}^h q_d\log d \le \log\zeta_h(\mu).
+\end{equation}
+Applying this to the histogram of \(R(T)\) proves the stated upper bound.
+
+One would like to attain both inequalities by mixing long nearly periodic pieces with motif \(1,2,\ldots,d\), in proportions \(p_d\). After a first circuit, such a piece emits almost exclusively rank \(d-1\). Its predecessor distribution would cost about \(\log d\) bits per letter if the right context identified the piece. The difficulty is that a proposed last column need not be the transform of any text with a unique marker. The following construction addresses that constraint.
+
+\section{Making periodic pieces realizable}\label{sec:realization}
+
+For a proposed last column \(L\) of length \(M'\) containing one marker, let \(F\) be the sorted version of \(L\). The stable last-to-first map \(f=\LF_L\) sends the \(j\)-th occurrence of a letter in \(L\) to its \(j\)-th occurrence in \(F\). Use zero-based indices for positions. This map is a permutation.
+
+\begin{lemma}[Cycle repair]\label{lem:repair}
+If \(f\) has \(c\) cycles, at most \(c-1\) adjacent swaps of unequal letters turn \(L\) into the last column of a word ending in its unique marker. The marker may be any fixed letter outside the ordinary alphabet, with any prescribed place in the order.
+\end{lemma}
+
+\begin{proof}
+First suppose \(f\) is a single cycle and put \(P=f^{-1}\). The row at index \(i\) is
+\[
+        F_iF_{P(i)}\cdots F_{P^{M'-1}(i)}.
+\]
+These are the rotations of the row that ends in the marker, and their last letters are \(F_{f(i)}=L_i\). They are sorted: for \(i<j\), if their first letters agree, the order \(P(i)<P(j)\) follows from the stable matching. The same argument applies up to the first different letter, which exists because the marker is unique and the rotations have distinct starting positions.
+
+Swapping adjacent unequal letters at \(i,i+1\) exchanges precisely \(f(i)\) and \(f(i+1)\), since the occurrence order for each of the two letters is unchanged. If \(i\) and \(i+1\) belong to different cycles, this joins the cycles. To find such a pair, start with an adjacent pair on different sides of the marker cycle. If their letters agree, their stable images are again adjacent, in the same order, and still in the two different cycles. Repeat until the member of the marker cycle reaches the unique marker. At that step, or earlier, the two letters differ. Each swap reduces the number of cycles by one, so the first part applies after at most \(c-1\) swaps.
+\end{proof}
+
+\begin{lemma}[Near-periodic local last columns]\label{lem:periodic}
+Fix an ordered ordinary alphabet \(A\) of size \(d\) and a marker outside \(A\). For lengths \(M\) tending to infinity through multiples of \(d\), there are words \(u\) of length \(M\) whose marker-omitted local last column differs from the \(M\)-letter repeated increasing motif on \(A\) by \(o(M)\) insertions, deletions and substitutions. In particular:
+\begin{enumerate}
+\item In every contiguous interval of the full local last column, the count of any ordinary letter is the interval length divided by \(d\), up to \(o(M)\) uniformly over the interval.
+\item For every fixed \(k\), each \(w\in A^k\) occurs \(M d^{-k}+o(M)\) times in \(u\).
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For \(d=1\) take the constant word. For \(d\ge2\), begin with the motif repeated \(r=M/d\) times. Before adding the marker, its stable map on positions \(i=0,\ldots,M-1\) is
+\[
+     f(i)=\lfloor i/d\rfloor+r(i\bmod d),
+     \qquad d f(i)\equiv i\pmod{M-1}.
+\]
+Hence a fixed point of \(f^t\) satisfies \((d^t-1)i\equiv0\pmod{M-1}\). The congruence has \(\gcd(d^t-1,M-1)\) solutions modulo \(M-1\).
+Including the extra representative of zero at \(M-1\) gives at most
+\(d^t\) positions. For \(K=\lfloor\frac12\log_d M\rfloor\), the number of cycles of length at most \(K\) is at most \(\sum_{t=1}^K d^t=o(M)\); there are at most \(M/(K+1)\) longer cycles. For the uses below, put the marker above all ordinary letters or below all of them. Insert it at the corresponding end of the motif. It is then a singleton cycle and the ordinary permutation is unchanged up to reindexing. Lemma~\ref{lem:repair} yields a valid last column using \(o(M)\) swaps, each accounting for at most two changed symbols, and deleting the marker costs one more edit. An interior marker order, if desired, also gives a singleton by inserting the marker at its sorted position; the other indices conjugate to the old map.
+
+An interval of the unedited motif has letter counts within a constant of uniform. Each edit changes its comparison with an interval of the edited sequence by at most a bounded number of counts; this proves the first assertion. For the second, the rows whose prefix is \(w\) form a contiguous interval. Counting the ordinary letter \(a\) preceding them counts occurrences of \(aw\), with at most a bounded discrepancy from marker and boundary positions. The first assertion thus gives
+\(\#(aw)=\#(w)/d+o(M)\). Induction on the length of \(w\), with all lengths fixed in advance, proves the assertion.
+\end{proof}
+
+Two useful consequences of this proof concern move-to-front ranks. First, in a contiguous slice of a near-periodic column, all except \(o(M)\) positions have rank \(d-1\), irrespective of the incoming list. Indeed, a clean window of \(d+1\) consecutive periodic letters ends at a repeat with exactly \(d-1\) distinct intervening letters. Each edit spoils only \(O(d)\) aligned local windows; the endpoints of the slice spoil at most \(d\) more. This holds for any fixed number of slices, each with its own incoming list. Second, inserting one letter in a sequence can change the ranks of at most the first subsequent occurrence of each alphabet letter, besides adding its own rank. Later ranks of that letter depend only on an interval whose two ends occur after the insertion. These bounds will control the effect of deleting and reinserting imperfectly separated contexts.
+
+
+\section{Matching additive lower bounds}\label{sec:lower}
+
+There are two ways to place the local words into one input. With disjoint alphabets, a context's first letter identifies the piece. To fit all \(h\) periodicities into an alphabet of size only \(h\), I instead use nested alphabets. A long context then identifies its piece with high probability. The latter is why the sharp coefficient is stated uniformly over fixed orders, rather than at an individually prescribed order.
+
+\begin{proof}[Proof of Theorem~\ref{thm:add}]
+Fix \(h,\mu\), and set \(p_d=d^{-\mu}/\zeta_h(\mu)\).
+For a scale parameter tending to infinity, choose lengths \(M_d\) in
+proportions \(p_d+o(1)\), rounding each to a multiple of \(d\).
+Apply Lemma~\ref{lem:periodic} with alphabet \(A_d=\{1,\ldots,d\}\)
+to produce a local word \(u_d\) of length \(M_d\). For \(d<h\) use a
+local marker greater than \(d\); for \(d=h\) use the ordinary low marker.
+The words \(u_d\) themselves contain no marker. Construct the actual
+input by adjoining a one-letter tag before each local word:
+\begin{equation}\label{eq:nested}
+  T=(1u_1)(2u_2)\cdots(hu_h).
+\end{equation}
+The BWT of \(T\) uses only the one final low marker, as required.
+
+The relative order of suffix starts inside any one \(u_d\) is
+unchanged from its local transform. Either two suffixes first differ
+before either leaves \(u_d\), or one of the local suffixes is a
+proper prefix of the other. In the latter case the next symbol in
+the shorter suffix in the full text is \(d+1\) if \(d<h\) and
+\(\sent\) if \(d=h\). It has exactly the order relation to letters in
+\(A_d\) of the corresponding local marker. The predecessor letter of
+a suffix agrees with its local predecessor except at the beginning of
+\(u_d\), where the marker is replaced by the tag. The marker-start row
+in a local transform is not among the suffix starts inside \(u_d\).
+
+Fix \(k\ge1\). Call a row good if its predecessor and its length-\(k\)
+prefix both lie wholly in some \(u_d\), and the prefix contains the
+letter \(d\). There are \(O(h(k+1))\) seam and tag exceptions. By
+Lemma~\ref{lem:periodic}, among length-\(k\) prefixes wholly inside
+\(u_d\) the fraction not containing \(d\) is
+\((1-1/d)^k+o(1)\). Thus if \(b\) rows of the ordinary last column are
+not good,
+\begin{equation}\label{eq:bad}
+  b/n \le \sum_{d=1}^h p_d(1-1/d)^k+o(1)
+      \le \eps_h(k)+o(1),
+  \qquad \eps_h(k)=(1-1/h)^k .
+\end{equation}
+All limits in this proof up to this point keep \(k\) fixed.
+
+After the bad rows are deleted, a nonempty context group with
+prefix \(w\) comes from just one \(u_d\), namely \(d=\max w\). In
+that local transform it is the contiguous piece for \(w\), up to a
+possible deletion of the row at the beginning of \(u_d\). The good
+rows have their local order inside this piece. By the window estimate
+after Lemma~\ref{lem:periodic}, all except \(o(n)\) good rows emit
+rank \(d-1\) in the pruned stream: there are at most \(h^k\) pieces
+and this number is fixed as \(n\to\infty\).
+
+For comparison with the full stream, choose a row uniformly from the
+\(n\) ordinary rows (those with ordinary predecessor letter). Let \(Y\)
+be its predecessor letter, let \(W\) be its right context, including a
+marker if necessary, and let \(D\) label the tagged segment \(d u_d\)
+containing \(Y\). The ideal comparison sequence assigns rank \(D-1\)
+to every such row. Its histogram tends to \(p\). Reinserting the \(b\)
+bad rows can change at most \(hb\) existing ranks, by the insertion
+bound. Counting those changes and the bad rows themselves, the actual
+rank histogram is within total variation
+\((h+1)\eps_h(k)+o(1)\) of \(p\). Write \(\omega_h(t)\) for any
+entropy continuity bound on \(h\) letters with
+\(\omega_h(t)=O_h(t\log(1/t))\) as \(t\downarrow0\).
+For example, couple two distributions with probability \(t\) of
+disagreement and condition on the disagreement indicator, giving
+\(\ent(t)+t\log(h-1)\) for small \(t\), where \(\ent\) denotes binary
+entropy. Hence for sufficiently large fixed \(k\),
+\begin{equation}\label{eq:lowerH0}
+   H_0(R(T)) \ge H(p) - \omega_h((h+1)\eps_h(k)) - o(1).
+\end{equation}
+
+The same labels control input entropy. On a good row \(D=\max W\).
+Predict \(D\) this way on ordinary contexts, and use any label on
+marker contexts. With error probability \(e\le b/n\), conditioning
+on the error indicator gives \(H(D\mid W)\le\ent(e)+e\log(h-1)\).
+Since \(Y\in A_D\), the context partition identity and the chain rule
+give
+\begin{align}
+  H_k(T)=H(Y\mid W)
+  &\le H(Y\mid D)+H(D\mid W) \notag\\
+  &\le \sum_d p_d\log d+\ent(\eps_h(k))
+           +\eps_h(k)\log(h-1)+o(1).
+  \label{eq:upperHk}
+\end{align}
+In particular the entropy estimate does not require the mixture
+probabilities to be independent of context.
+
+Substitute \eqref{eq:lowerH0} and \eqref{eq:upperHk} and use
+\(H(p)-\mu\sum_d p_d\log d=\log\zeta_h(\mu)\).
+The error is \(O_{h,\mu}(k\eps_h(k))\) after taking the limsup over
+lengths for each fixed \(k\). Then let \(k\) increase. The upper bound
+from Section~\ref{sec:upper} matches. Finally take the supremum over
+finite \(h\). The sums \(\zeta_h(\mu)\) increase to \(\zeta(\mu)\)
+for \(\mu>1\) and diverge for \(0<\mu\le1\).
+\end{proof}
+
+\begin{corollary}[Disjoint alphabets]\label{cor:disjoint}
+For \(J\ge2\), \(h\ge J(J+1)/2\), and any fixed \(k\ge1\),
+\[
+            B_{h,k}(\mu)\ \ge\ \log\sum_{d=1}^{J} d^{-\mu}.
+\]
+\end{corollary}
+
+\begin{proof}
+Use disjoint ordered alphabets of sizes \(1,\ldots,J\) and simply
+concatenate the \(u_d\)'s; there is no need for the tags in
+\eqref{eq:nested}. Each alphabet lies entirely before the next, so
+the first following symbol at a boundary again has the order
+relation of the selected high marker, except at the final low
+marker. An internal context's first letter identifies its segment.
+The proof of Theorem~\ref{thm:add} now has only \(O(J(k+1))\) seam
+exceptions, and the same Gibbs proportions with \(J\) in place of
+\(h\) give the asserted lower bound.
+\end{proof}
+
+\section{The binary thresholds}\label{sec:binary}
+
+For binary text, every move-to-front rank after the first is one
+exactly when the present letter differs from the preceding letter in
+the marker-omitted last column. This permits a separate analysis at
+small orders that is more precise than the general additive
+tradeoff.
+
+\subsection{Upper bound at order one}
+
+For this argument count binary adjacent pairs cyclically in \(T\);
+returning to the linear definition changes the unnormalized
+entropy by \(O(\log(n+1))\). In fact \(nH_1\) is a sum and difference
+of terms \(x\log x\) in the four counts and two marginal totals,
+and only a bounded number of counts change by a bounded amount.
+The circular pair table has the form
+\(\left(\begin{smallmatrix}a&b\\ b&d\end{smallmatrix}\right)\), since
+every crossing from \(0\) to \(1\) is balanced by one in the other
+direction. Let \(N_0=a+b,\ N_1=b+d\) and
+\(m_i=\min(b,N_i-b)\). Put \(M=m_0+m_1\), and write
+\(\Phi(N,m)=N\ent(m/N)\) for \(0\le m\le N\), with
+\(\Phi(0,0)=0\).
+
+The longer context block also has at least as large a minority
+count, because \(N\mapsto\min(b,N-b)\) is nondecreasing. Thus its
+length is at least \(n/2\) and its minority count at least \(M/2\).
+The function \(\Phi\) is homogeneous and nondecreasing in each
+argument on \(0\le m\le N/2\), so
+\begin{equation}\label{eq:binaryentropy}
+  nH_1(T) \ge \tfrac12\Phi(n,M)-O(\log(n+1)).
+\end{equation}
+Indeed, first decrease the minority count to \(M/2\), then the
+length to \(n/2\); both steps stay in that range.
+
+Inside each of the two order-one context blocks, every internal
+switch is incident to a minority letter, so there are at most twice
+the minority count many switches. Changes due to the marker and
+block boundaries are bounded by a constant. The number of rank
+ones is therefore at most \(2M+O(1)\). For \(M\le n/4\), monotonicity
+and concavity of \(\ent\) give
+\(\Phi(n,2M)\le2\Phi(n,M)\), and a bounded perturbation in the rank
+count costs \(O(\log(n+1))\) in the entropy. For \(M\ge n/4\), use
+\(nH_0(R(T))\le n\le2\Phi(n,M)\), since \(M\le n/2\) and
+\(\ent(1/4)>1/2\). Combining with \eqref{eq:binaryentropy} yields
+\[
+           \mathcal L(T)\le 4nH_1(T)+O(\log(n+1)).
+\]
+For \(k=0\) the same switch bound with one block and its global
+minority count proves \(\mathcal L(T)\le2nH_0(T)+O(\log(n+1))\).
+This is also the bound in \cite[Theorem 18]{KLV07}.
+
+\subsection{Sharp binary examples at orders zero and one}
+
+Let \(m\) tend to infinity through powers of two divisible by four,
+let \(r=m/4\), and use the proposed last-column core
+\[
+              V=(01)^r(10)^r.
+\]
+Its stable permutation is
+\(f(i)=\lfloor i/2\rfloor+(m/2)V_i\), taking \(V_i\) as a bit.
+In a binary position index this shifts right by one and inserts one
+new upper bit. For \(1\le t\le\log_2 m\), a fixed point of \(f^t\) is
+determined by the first \(t\) bits of its index, since all its
+remaining bits must be copies of bits \(t\) places earlier. The
+short-cycle count used in Lemma~\ref{lem:periodic} then shows that
+the core has \(o(m)\) cycles.
+
+Prepend \(\sent 0^N\) to the core. The marker, the \(N\) prepended
+zeros, and the core's first zero are all fixed points. Move the
+core's first one left to the start by successive adjacent swaps.
+At every step it crosses an as-yet untouched singleton. Thus the
+bubble does not leave \(N\) cycles to repair: it joins all those
+singletons to one cycle. The new column begins \(1\sent0^{N+1}\)
+and retains \(m-O(1)\) switches from the core. There are only \(o(m)\)
+cycles left to join. Apply Lemma~\ref{lem:repair}, and invert the
+one-cycle column to get a real binary text \(T\) of length \(m+N\).
+The \(o(m)\) repairs change the switch count by \(o(m)\).
+
+In the original proposed column, each of the two cross counts
+between an ordinary first-column letter and its last-column
+predecessor is \(r\): the zero block of \(F\) contains the padded
+zeros and the first half of the core, while its one block contains
+the last half. The bubble changes these counts by at most a
+constant, and every remaining swap changes them by at most a
+constant. The missing predecessor associated with the marker
+also affects only boundedly many counts. Thus both cross counts
+are \(m/4+o(m)\) in the resulting text.
+
+Fix \(0<p<1/2\) and choose \(N\) so \(m/(m+N)\to p\). The asymptotic
+rank-one frequency is \(p\), and the input one frequency is \(p/2\).
+The cross counts give
+\begin{align*}
+   H_0(R(T)) &\longrightarrow \ent(p),\\
+   H_0(T) &\longrightarrow \ent(p/2),\\
+   H_1(T) &\longrightarrow
+     (1-p/2)\ent\!\left(\frac{p}{4-2p}\right)+p/2.
+\end{align*}
+Let \(p\) now tend to zero through positive constants.
+Since \(\ent(p)=p\log(1/p)+O(p)\), the two ratios of the first
+limit to the latter limits tend to \(2\) and \(4\), respectively.
+For any proposed smaller factor one first chooses a fixed \(p\)
+and then lengthens the text; the discrepancy is linear in length.
+
+\subsection{An unbounded gap at every higher fixed order}
+
+Choose \(u\) of length \(m\) on an auxiliary two-letter alphabet
+\(\{a,b\}\), by Lemma~\ref{lem:periodic} with a low marker. Its local
+last column has \(m-o(m)\) switches. Encode its letters as
+\[
+  \varphi(a)=1111010,\qquad
+  \varphi(b)=1111011,
+\]
+and take \(T=0^N\varphi(u)1\) with the required final marker appended
+only for the BWT. The header \(11110\) occurs only at codeword
+starts. Indeed each zero preceded by four consecutive ones ends
+such a header, and the other zeros are separated from a run of
+four ones. When trailing ones from one codeword join the next
+run, only its last four ones can begin the header. The final extra
+\(1\) introduces no new header.
+
+Consequently the rows starting with the header form one contiguous
+BWT block, in the order of the corresponding suffixes of \(u\).
+If one logical suffix is a proper prefix of another, the shorter
+encoded suffix continues with \(1\sent\), which is before the
+next header of the longer suffix. The predecessor bits in this
+block, except for the first input codeword, are the final bits of
+the preceding codewords, and these distinguish \(a\) from \(b\).
+The header block therefore inherits at least \(m-o(m)\) switches
+from the local transform, with a bounded marker and seam effect.
+
+The prefix of the global marker-omitted last column is
+\(1\,0^{N-2}\) for \(N\ge2\). The row starting with \(\sent\)
+comes first and contributes the final \(1\); the rows with two
+or more padding zeros come next, in decreasing order of their
+initial zero-run lengths. The row with the most zeros has marker
+predecessor and is omitted. No codeword or encoded seam contains
+\(00\). It follows that the total switch count is at most
+\(7m+O(1)\). Also the context \(00\) has only zero predecessors
+whenever the predecessor is present, and all other contexts
+account for at most \(7m+O(1)\) ordinary input positions. In
+particular \(nH_2(T)\le7m+O(1)\).
+
+Fix a small positive \(p<1/2\) by choosing \(N\) so that
+\(7m/n\to p\). The rank-one frequency is between
+\(p/7-o(1)\) and \(p+o(1)\). Thus
+\(\liminf H_0(R(T))\ge\ent(p/7)\), whereas
+\(\limsup H_2(T)\le p\). The ratio \(\ent(p/7)/p\) tends to
+infinity as \(p\downarrow0\). As longer contexts only refine the
+preceding-letter multisets and omit some end positions,
+\(nH_k(T)\le nH_2(T)\) for \(k\ge2\). For each proposed finite
+factor and each fixed such order, a fixed small \(p\) gives a
+positive linear violation. This, the previous subsection, and
+Corollary~\ref{cor:disjoint} prove Theorem~\ref{thm:binary}.
+
+
+\section{An exact finite witness}\label{sec:certificate}
+
+The asymptotic binary proof gives an explicit finite instance.
+All positions here are zero-based. Start with
+\[
+  \sent\,0^{4864}(01)^{64}(10)^{64}.
+\]
+Remove the first \(1\), at position \(4866\), and prepend it. Then
+apply these four adjacent swaps, in order:
+\[
+  (4871,4872),\quad (4875,4876),\quad
+  (4877,4878),\quad (4973,4974).
+\]
+The remaining marker position is \(1\). Calculate \(\LF\) at each
+position as the total number of strictly smaller letters, plus the
+number of equal letters at strictly earlier positions. The result
+has one cycle of length \(5121\), so Lemma~\ref{lem:repair}
+identifies an ordinary binary text of length \(5120\).
+
+In the marker-omitted column there are \(247\) switches. With rows
+indexed by the right context and columns by the predecessor, the
+order-one count table, omitting any marker entry, is
+\[
+\begin{array}{c@{\qquad}rr}
+\toprule
+ & \text{predecessor }0 & \text{predecessor }1\\
+\midrule
+ \text{context }0 & 4928 & 63\\
+ \text{context }1 & 64 & 64\\
+\bottomrule
+\end{array}
+\]
+The rank stream has either \(247\) or \(248\) ones, depending on
+initialization. Since entropy increases up to half of the total
+count, the \(247\)-one value lower bounds \(\mathcal L(T)\). The
+entropy gap \(\mathcal L(T)-2nH_1(T)\) is therefore at least
+\[
+\begin{aligned}
+ &5120\log 5120 +9856\log 4928 +126\log 63\\
+ &\quad{}-247\log 247-4873\log 4873-9982\log 4991-256 .
+\end{aligned}
+\]
+The constant \(256\) is twice the entropy in bits of the balanced
+\(128\)-entry context. Exponentiating gives an exact comparison:
+\[
+  2^{452}\,247^{247}\,4873^{4873}\,4991^{9982}
+    < 5120^{5120}\,4928^{9856}\,63^{126}.
+\]
+This proves a gap strictly above \(196\) bits with no floating-point
+logarithms. The Lean 4.36.0 file checks the stable ranks, full orbit, context
+counts, switch count and integer comparison. It also checks general
+lemmas for the adjacent-swap update of stable ranks and the splicing
+of disjoint directed cycle paths. The analytic entropy bounds and
+asymptotic lower-bound constructions are not formalized. The separate
+executable check inverts the column and regenerates it by sorting
+the rotations.
+
+\section{Scope and related results}
+
+Manzini's analysis \cite{Manzini} already demonstrates
+why general move-to-front input partitions should not be treated as
+a single locally adaptive code. An actual BWT imposes an additional
+realizability constraint, and the constructions here enforce it.
+The distinction is relevant to the lower bound of Kaplan and
+Verbin \cite{KV07}, who obtained a \(2-\eps\) separation for
+\(\BW\) from a probabilistic source. The present analysis gives
+deterministic worst-case inputs, exact binary higher-order
+thresholds and a matching converse to the zeta upper bound.
+
+Neither an upper bound on the number of BWT runs nor an example
+with many runs specifies a complete global move-to-front rank
+histogram. Thus the conjecture answered here is different from the
+run-count versus Lempel--Ziv question solved by Kempa and Kociumaka
+\cite{KempaKociumaka}, and from the extremal problem for completely
+unclustered transforms studied by Kumallagov \cite{Kumallagov}.
+The conclusions do not apply unchanged to run-length coding of the
+rank stream, separate coding of context blocks, an adaptive
+context-dependent final coder, or a particular implementation of
+\texttt{bzip2}. They are worst-case statements for the specified
+single-histogram pipeline. In particular, Theorem~\ref{thm:add}
+does not assert that every \(B_{h,k}(\mu)\) equals
+\(\log\zeta_h(\mu)\).
+
+\section*{AI Usage Declaration}
+I used GPT 6.3 Astra for literature searches, proof development and
+checking, preparation of the finite certificate and Lean formalization,
+and manuscript drafting and editing.
+
+\begin{thebibliography}{99}
+
+\bibitem{BW}
+M.~Burrows and D.~J. Wheeler, \emph{A block-sorting lossless data
+compression algorithm}, Systems Research Center Report 124,
+Digital Equipment Corporation, 1994.
+\href{https://www.cl.cam.ac.uk/teaching/0304/DSAlgs/SRC-124.pdf}{Author report}.
+
+\bibitem{KLV06}
+H.~Kaplan, S.~Landau, and E.~Verbin,
+\emph{A simpler analysis of Burrows--Wheeler based compression},
+in \emph{Combinatorial Pattern Matching}, Lecture Notes in
+Computer Science, vol.~4009, Springer, 2006, pp.~282--293.
+\href{https://doi.org/10.1007/11780441_26}{DOI: 10.1007/11780441\_26}.
+
+\bibitem{KLV07}
+H.~Kaplan, S.~Landau, and E.~Verbin,
+\emph{A simpler analysis of Burrows--Wheeler-based compression},
+Theoret. Comput. Sci. \textbf{387} (2007), no.~3, 220--235.
+\href{https://doi.org/10.1016/j.tcs.2007.07.020}{DOI: 10.1016/j.tcs.2007.07.020}.
+
+\bibitem{KV07}
+H.~Kaplan and E.~Verbin,
+\emph{Most Burrows--Wheeler based compressors are not optimal},
+in \emph{Combinatorial Pattern Matching}, Lecture Notes in
+Computer Science, vol.~4580, Springer, 2007, pp.~107--118.
+\href{https://doi.org/10.1007/978-3-540-73437-6_13}{DOI: 10.1007/978-3-540-73437-6\_13}.
+
+\bibitem{KempaKociumaka}
+D.~Kempa and T.~Kociumaka,
+\emph{Resolution of the Burrows--Wheeler transform conjecture},
+in \emph{2020 IEEE 61st Annual Symposium on Foundations of
+Computer Science}, IEEE, 2020, pp.~1002--1013.
+\href{https://doi.org/10.1109/FOCS46700.2020.00097}{DOI: 10.1109/FOCS46700.2020.00097}.
+
+\bibitem{Kumallagov}
+D.~Kumallagov,
+\emph{Totally unclustered Burrows--Wheeler transforms with the fewest input runs},
+preprint, 2026.
+\href{https://arxiv.org/abs/2606.01267v2}{arXiv:2606.01267v2}.
+
+\bibitem{Manzini}
+G.~Manzini, \emph{An analysis of the Burrows--Wheeler transform},
+J. ACM \textbf{48} (2001), no.~3, 407--430.
+\href{https://doi.org/10.1145/382780.382782}{DOI: 10.1145/382780.382782}.
+
+\end{thebibliography}
+
+\end{document}
